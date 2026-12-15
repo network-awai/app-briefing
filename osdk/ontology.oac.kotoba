@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-briefing
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.networkawaiappbriefing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-briefing")
+  (:iri-base "https://itonami.cloud/ns/network-awai-app-briefing#")
+
+  (class :network-awai-app-briefing/BriefingRoom
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/roomName :network-awai-app-briefing/roomEdnPath :network-awai-app-briefing/isActive :network-awai-app-briefing/lastModified])
+    (:invariant "Every BriefingRoomSForm must reference at least one WasmHostModule via the hostModules field.")
+    (:meaning "S-form specification for briefing room state exchange between Clojure and TypeScript runtimes."))
+
+  (class :network-awai-app-briefing/WasmHostModule
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/moduleName :network-awai-app-briefing/wasmFilePath :network-awai-app-briefing/provenanceEdnPath :network-awai-app-briefing/publicationEdnPath :network-awai-app-briefing/buildTimestamp])
+    (:invariant "provenanceEdnPath and buildTimestamp must be non-null for any HostModuleProvenanceSForm.")
+    (:meaning "S-form that captures provenance and publication metadata for a WASM host module."))
+
+  (class :network-awai-app-briefing/KotobaSform
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/formName :network-awai-app-briefing/kotodamaJsonldPath :network-awai-app-briefing/schemaVersion :network-awai-app-briefing/isPublished])
+    (:invariant "componentType must be one of 'svelte-spa' or 'mcp-component'.")
+    (:meaning "S-form describing the deployment configuration and status of an appview component."))
+
+  (class :network-awai-app-briefing/AppviewComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/componentName :network-awai-app-briefing/componentType :network-awai-app-briefing/wranglerConfigPath :network-awai-app-briefing/deployedAt])
+    (:invariant "registeredFormName must match an existing KotobaSForm.formName.")
+    (:meaning "S-form representing a Kotoba registry entry that binds S-form names to TypeScript handlers."))
+
+  (class :network-awai-app-briefing/KotobaRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/registeredFormName :network-awai-app-briefing/handlerModulePath :network-awai-app-briefing/registrationTimestamp])
+    (:invariant "sourceLayer and targetLayer must be different values.")
+    (:meaning "S-form for tracking cross-layer migration tasks in the briefing system."))
+
+  (class :network-awai-app-briefing/MigrationTask
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-briefing/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-briefing/entityId)
+    (:required [:network-awai-app-briefing/entityId :network-awai-app-briefing/taskDescription :network-awai-app-briefing/sourceLayer :network-awai-app-briefing/targetLayer :network-awai-app-briefing/isComplete :network-awai-app-briefing/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A tracked migration task from the migration.edn backlog, used to coordinate upgrades across Clojure, WASM, and TypeScript layers."))
+
+  (relation :network-awai-app-briefing/briefingRoomHostModules
+    (:from :network-awai-app-briefing/BriefingRoom)
+    (:to :network-awai-app-briefing/WasmHostModule)
+    (:foreign-key :network-awai-app-briefing/entityId))
+
+  (relation :network-awai-app-briefing/wasmHostModuleSforms
+    (:from :network-awai-app-briefing/WasmHostModule)
+    (:to :network-awai-app-briefing/KotobaSform)
+    (:foreign-key :network-awai-app-briefing/entityId))
+
+  (relation :network-awai-app-briefing/appviewComponentWasmModules
+    (:from :network-awai-app-briefing/AppviewComponent)
+    (:to :network-awai-app-briefing/WasmHostModule)
+    (:foreign-key :network-awai-app-briefing/entityId))
+
+  (relation :network-awai-app-briefing/kotobaSformRegistryEntries
+    (:from :network-awai-app-briefing/KotobaSform)
+    (:to :network-awai-app-briefing/KotobaRegistryEntry)
+    (:foreign-key :network-awai-app-briefing/entityId))
+
+  (relation :network-awai-app-briefing/migrationTaskBriefingRooms
+    (:from :network-awai-app-briefing/MigrationTask)
+    (:to :network-awai-app-briefing/BriefingRoom)
+    (:foreign-key :network-awai-app-briefing/entityId))
+
+  (action :network-awai-app-briefing/publish-briefing-room
+    (:target :network-awai-app-briefing/BriefingRoom)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a briefing room as active and triggers WASM host module validation."))
+
+  (action :network-awai-app-briefing/register-kotoba-s-form
+    (:target :network-awai-app-briefing/KotobaSform)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a Kotoba S-form specification in the Kotoba registry and validates its schema."))
+
+  (action :network-awai-app-briefing/deploy-appview-component
+    (:target :network-awai-app-briefing/AppviewComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity."))
+
+  (action :network-awai-app-briefing/complete-migration-task
+    (:target :network-awai-app-briefing/MigrationTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a migration task as complete and records the completion timestamp."))
+
+  (action :network-awai-app-briefing/verify-wasm-provenance
+    (:target :network-awai-app-briefing/WasmHostModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module."))
+
+)
