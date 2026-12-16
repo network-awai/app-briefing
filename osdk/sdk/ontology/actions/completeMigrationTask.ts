@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace completeMigrationTask {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -53,20 +59,32 @@ export namespace completeMigrationTask {
       nullable: true;
       type: 'boolean';
     };
-    sourceLayer: {
-      displayName: 'SourceLayer';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    targetLayer: {
-      displayName: 'TargetLayer';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    taskDescription: {
-      displayName: 'TaskDescription';
+    sourceWave: {
+      displayName: 'SourceWave';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    targetWave: {
+      displayName: 'TargetWave';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    taskName: {
+      displayName: 'TaskName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,11 @@ export namespace completeMigrationTask {
   };
 
   /**
-   * Marks a migration task as complete and records the completion timestamp.
+   * Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -103,11 +123,15 @@ export namespace completeMigrationTask {
 
     readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceLayer: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetLayer: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taskDescription: ActionParam.PrimitiveType<'string'>;
+    readonly sourceWave: ActionParam.PrimitiveType<'integer'>;
+
+    readonly targetWave: ActionParam.PrimitiveType<'integer'>;
+
+    readonly taskName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace completeMigrationTask {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a migration task as complete and records the completion timestamp.
+     * Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: completeMigrationTask.Params,
@@ -132,12 +156,13 @@ export namespace completeMigrationTask {
 }
 
 /**
- * Marks a migration task as complete and records the completion timestamp.
+ * Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -145,16 +170,18 @@ export namespace completeMigrationTask {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"string">} sourceLayer
- * @param {ActionParam.PrimitiveType<"string">} targetLayer
- * @param {ActionParam.PrimitiveType<"string">} taskDescription
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} sourceWave
+ * @param {ActionParam.PrimitiveType<"integer">} targetWave
+ * @param {ActionParam.PrimitiveType<"string">} taskName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface completeMigrationTask extends ActionDefinition<completeMigrationTask.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'completeMigrationTask';
-    description: 'Marks a migration task as complete and records the completion timestamp.';
+    description: 'Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.';
     displayName: 'Complete Migration Task';
     modifiedEntities: {
       MigrationTask: {

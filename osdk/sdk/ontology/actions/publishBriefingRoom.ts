@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishBriefingRoom {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,22 +47,28 @@ export namespace publishBriefingRoom {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    lastPublishedAt: {
+      displayName: 'LastPublishedAt';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
-    };
-    lastModified: {
-      displayName: 'LastModified';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
-    roomEdnPath: {
-      displayName: 'RoomEdnPath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationStatus: {
+      displayName: 'PublicationStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     roomName: {
@@ -80,9 +92,11 @@ export namespace publishBriefingRoom {
   };
 
   /**
-   * Marks a briefing room as active and triggers WASM host module validation.
+   * Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,11 +107,13 @@ export namespace publishBriefingRoom {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastPublishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly roomEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly publicationStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly roomName: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +125,7 @@ export namespace publishBriefingRoom {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a briefing room as active and triggers WASM host module validation.
+     * Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishBriefingRoom.Params,
@@ -124,20 +140,22 @@ export namespace publishBriefingRoom {
 }
 
 /**
- * Marks a briefing room as active and triggers WASM host module validation.
+ * Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"string">} roomEdnPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastPublishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicationStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} roomName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +163,7 @@ export namespace publishBriefingRoom {
 export interface publishBriefingRoom extends ActionDefinition<publishBriefingRoom.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishBriefingRoom';
-    description: 'Marks a briefing room as active and triggers WASM host module validation.';
+    description: 'Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.';
     displayName: 'Publish Briefing Room';
     modifiedEntities: {
       BriefingRoom: {

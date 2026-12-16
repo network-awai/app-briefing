@@ -17,6 +17,7 @@ import type {
 
 export namespace MigrationTask {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,9 +25,11 @@ export namespace MigrationTask {
     | 'executionMode'
     | 'governanceStatus'
     | 'isComplete'
-    | 'sourceLayer'
-    | 'targetLayer'
-    | 'taskDescription'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceWave'
+    | 'targetWave'
+    | 'taskName'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +38,12 @@ export namespace MigrationTask {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace MigrationTask {
     /**
      *   property status: active
      *
-     *   display name: 'SourceLayer'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceLayer: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetLayer'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetLayer: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskDescription'
+     *   display name: 'SourceWave'
      */
-    readonly taskDescription: $PropType['string'] | undefined;
+    readonly sourceWave: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetWave'
+     */
+    readonly targetWave: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskName'
+     */
+    readonly taskName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface MigrationTask extends $ObjectTypeDefinition {
     strictProps: MigrationTask.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationTask';
-    description: 'A tracked migration task from the migration.edn backlog, used to coordinate upgrades across Clojure, WASM, and TypeScript layers.';
+    description: 'A tracked migration task for transitioning artifacts between ontology versions or system states.';
     displayName: 'Migration Task';
     icon: {
       type: 'blueprint';
@@ -146,10 +167,10 @@ export interface MigrationTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       briefingRooms: $ObjectMetadata.Link<BriefingRoom, true>;
@@ -158,6 +179,12 @@ export interface MigrationTask extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface MigrationTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceLayer'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceLayer: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetLayer'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetLayer: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskDescription'
+       *   display name: 'SourceWave'
        */
-      taskDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceWave: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetWave'
+       */
+      targetWave: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskName'
+       */
+      taskName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

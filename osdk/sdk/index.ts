@@ -2,7 +2,7 @@ export {
   completeMigrationTask,
   deployAppviewComponent,
   publishBriefingRoom,
-  registerKotobaSForm,
+  registerKotobaSform,
   verifyWasmProvenance,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -13,9 +13,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AppviewComponent,
   BriefingRoom,
+  RepositoryAnchor,
   KotobaRegistryEntry,
   KotobaSform,
   MigrationTask,
+  SekaiShushuDomain,
   WasmHostModule,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

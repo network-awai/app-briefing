@@ -8,9 +8,15 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace registerKotobaSForm {
+export namespace registerKotobaSform {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,32 +41,50 @@ export namespace registerKotobaSForm {
       nullable: false;
       type: 'string';
     };
-    formName: {
-      displayName: 'FormName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    kotodamaJsonldPath: {
-      displayName: 'KotodamaJsonldPath';
+    kotodamaVersion: {
+      displayName: 'KotodamaVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    schemaVersion: {
-      displayName: 'SchemaVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemaHash: {
+      displayName: 'SchemaHash';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sformName: {
+      displayName: 'SformName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +104,11 @@ export namespace registerKotobaSForm {
   };
 
   /**
-   * Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.
+   * Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +117,21 @@ export namespace registerKotobaSForm {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly formName: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly kotodamaJsonldPath: ActionParam.PrimitiveType<'string'>;
+    readonly kotodamaVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemaHash: ActionParam.PrimitiveType<'string'>;
+
+    readonly sformName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,43 +141,47 @@ export namespace registerKotobaSForm {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.
+     * Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: registerKotobaSForm.Params,
+      args: registerKotobaSform.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<registerKotobaSForm.Params>,
+      args: ReadonlyArray<registerKotobaSform.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.
+ * Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} formName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} kotodamaJsonldPath
- * @param {ActionParam.PrimitiveType<"string">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} kotodamaVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} schemaHash
+ * @param {ActionParam.PrimitiveType<"string">} sformName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface registerKotobaSForm extends ActionDefinition<registerKotobaSForm.Signatures> {
+export interface registerKotobaSform extends ActionDefinition<registerKotobaSform.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'registerKotobaSForm';
-    description: 'Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.';
+    apiName: 'registerKotobaSform';
+    description: 'Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.';
     displayName: 'Register Kotoba S-Form';
     modifiedEntities: {
       KotobaSform: {
@@ -153,23 +189,23 @@ export interface registerKotobaSForm extends ActionDefinition<registerKotobaSFor
         modified: false;
       };
     };
-    parameters: registerKotobaSForm.ParamsDefinition;
-    rid: 'ri.action.register-kotoba-s-form';
+    parameters: registerKotobaSform.ParamsDefinition;
+    rid: 'ri.action.register-kotoba-sform';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'register-kotoba-s-form';
+    unsanitizedApiName: 'register-kotoba-sform';
 
-    signatures: registerKotobaSForm.Signatures;
+    signatures: registerKotobaSform.Signatures;
   };
-  apiName: 'registerKotobaSForm';
+  apiName: 'registerKotobaSform';
   type: 'action';
-  unsanitizedApiName: 'register-kotoba-s-form';
+  unsanitizedApiName: 'register-kotoba-sform';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const registerKotobaSForm: registerKotobaSForm = {
-  apiName: 'registerKotobaSForm',
+export const registerKotobaSform: registerKotobaSform = {
+  apiName: 'registerKotobaSform',
   type: 'action',
-  unsanitizedApiName: 'register-kotoba-s-form',
+  unsanitizedApiName: 'register-kotoba-sform',
   osdkMetadata: $osdkMetadata,
 };

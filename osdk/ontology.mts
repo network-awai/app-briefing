@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-briefing under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,22 @@ export const objBriefingRoom = defineObject({
   apiName: "BriefingRoom",
   displayName: "Briefing Room",
   pluralDisplayName: "Briefing Rooms",
-  description: "A logical briefing session or room defined in the aiueos domain, backed by Clojure and WASM artefacts.",
+  description: "A governed briefing room artifact that orchestrates WASM host modules and Kotoba S-forms to produce structured briefings.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     roomName: str(),
-    roomEdnPath: str(),
-    isActive: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publicationStatus: str(),
+    lastPublishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,7 +153,7 @@ export const objWasmHostModule = defineObject({
   apiName: "WasmHostModule",
   displayName: "WASM Host Module",
   pluralDisplayName: "WASM Host Modules",
-  description: "A compiled WebAssembly host module (e.g. host_cadence, host_lexicon) with provenance and publication metadata.",
+  description: "A WebAssembly host module (e.g., host_cadence, host_lexicon, host_model) with provenance-verified build artifacts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -115,13 +161,16 @@ export const objWasmHostModule = defineObject({
     entityId: str(),
     moduleName: str(),
     wasmFilePath: str(),
-    provenanceEdnPath: str(),
-    publicationEdnPath: str(),
+    provenanceVerified: bool(),
     buildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    moduleSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,43 +180,24 @@ export const objKotobaSform = defineObject({
   apiName: "KotobaSform",
   displayName: "Kotoba S-Form",
   pluralDisplayName: "Kotoba S-Forms",
-  description: "A Kotoba S-form specification used for structured data exchange between Clojure and TypeScript runtimes.",
+  description: "A Kotoba S-form specification entry registered in the Kotoba registry, defining structured output schemas for briefing generation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    formName: str(),
-    kotodamaJsonldPath: str(),
-    schemaVersion: str(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppviewComponent = defineObject({
-  apiName: "AppviewComponent",
-  displayName: "Appview Component",
-  pluralDisplayName: "Appview Components",
-  description: "A deployable appview component (Svelte SPA or MCP component) that renders briefing data in the browser.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    componentName: str(),
-    componentType: str(),
-    wranglerConfigPath: str(),
-    deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sformName: str(),
+    kotodamaVersion: str(),
+    schemaHash: str(),
+    isActive: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,19 +207,50 @@ export const objKotobaRegistryEntry = defineObject({
   apiName: "KotobaRegistryEntry",
   displayName: "Kotoba Registry Entry",
   pluralDisplayName: "Kotoba Registry Entrys",
-  description: "An entry in the Kotoba TypeScript registry that maps S-form names to their runtime handlers.",
+  description: "A registry entry tracking the lifecycle and governance state of Kotoba S-form registrations.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    registeredFormName: str(),
-    handlerModulePath: str(),
-    registrationTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registryNamespace: str(),
+    admissionState: str(),
+    reviewerDigest: str(),
+    admittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAppviewComponent = defineObject({
+  apiName: "AppviewComponent",
+  displayName: "Appview Component",
+  pluralDisplayName: "Appview Components",
+  description: "A deployable appview component (Svelte/WASM) that renders briefing room interfaces in the browser.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    componentName: str(),
+    deployTarget: str(),
+    isDeployed: bool(),
+    vendorWasmCount: int(),
+    deployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,21 +260,24 @@ export const objMigrationTask = defineObject({
   apiName: "MigrationTask",
   displayName: "Migration Task",
   pluralDisplayName: "Migration Tasks",
-  description: "A tracked migration task from the migration.edn backlog, used to coordinate upgrades across Clojure, WASM, and TypeScript layers.",
+  description: "A tracked migration task for transitioning artifacts between ontology versions or system states.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    taskDescription: str(),
-    sourceLayer: str(),
-    targetLayer: str(),
+    taskName: str(),
+    sourceWave: int(),
+    targetWave: int(),
     isComplete: bool(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -242,54 +306,31 @@ export const linkBriefingRoomHostModules = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWasmHostModuleSforms = defineLink({
-  apiName: "wasmHostModuleSforms",
+export const linkBriefingRoomSforms = defineLink({
+  apiName: "briefingRoomSforms",
   one: {
-    object: objWasmHostModule,
+    object: objBriefingRoom,
     metadata: {
-      apiName: "sForms",
-      displayName: "sForms",
-      pluralDisplayName: "sForms",
+      apiName: "sforms",
+      displayName: "sforms",
+      pluralDisplayName: "sforms",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objKotobaSform,
     metadata: {
-      apiName: "hostModules",
-      displayName: "hostModules",
-      pluralDisplayName: "hostModules",
+      apiName: "briefingRooms",
+      displayName: "briefingRooms",
+      pluralDisplayName: "briefingRooms",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppviewComponentWasmModules = defineLink({
-  apiName: "appviewComponentWasmModules",
-  one: {
-    object: objAppviewComponent,
-    metadata: {
-      apiName: "wasmModules",
-      displayName: "wasmModules",
-      pluralDisplayName: "wasmModules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWasmHostModule,
-    metadata: {
-      apiName: "appviewComponents",
-      displayName: "appviewComponents",
-      pluralDisplayName: "appviewComponents",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKotobaSformRegistryEntries = defineLink({
-  apiName: "kotobaSformRegistryEntries",
+export const linkSformRegistryEntries = defineLink({
+  apiName: "sformRegistryEntries",
   one: {
     object: objKotobaSform,
     metadata: {
@@ -302,9 +343,32 @@ export const linkKotobaSformRegistryEntries = defineLink({
   toMany: {
     object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "sForms",
-      displayName: "sForms",
-      pluralDisplayName: "sForms",
+      apiName: "sforms",
+      displayName: "sforms",
+      pluralDisplayName: "sforms",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAppviewComponentBriefingRooms = defineLink({
+  apiName: "appviewComponentBriefingRooms",
+  one: {
+    object: objAppviewComponent,
+    metadata: {
+      apiName: "briefingRooms",
+      displayName: "briefingRooms",
+      pluralDisplayName: "briefingRooms",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBriefingRoom,
+    metadata: {
+      apiName: "appviewComponents",
+      displayName: "appviewComponents",
+      pluralDisplayName: "appviewComponents",
       visibility: "NORMAL",
     },
   },
@@ -334,74 +398,63 @@ export const linkMigrationTaskBriefingRooms = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "networkAwaiAppBriefingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "networkAwaiAppBriefingGovernedRecords",
+      displayName: "networkAwaiAppBriefingGovernedRecords",
+      pluralDisplayName: "networkAwaiAppBriefingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBriefingRoom,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "networkAwaiAppBriefingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "networkAwaiAppBriefingDomainItems",
+      displayName: "networkAwaiAppBriefingDomainItems",
+      pluralDisplayName: "networkAwaiAppBriefingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBriefingRoom,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionPublishBriefingRoom = defineCreateObjectAction({
   objectType: objBriefingRoom,
   apiName: "publish-briefing-room",
   displayName: "Publish Briefing Room",
-  description: "Marks a briefing room as active and triggers WASM host module validation.",
+  description: "Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     roomName: reqStr(),
-    roomEdnPath: reqStr(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterKotobaSForm = defineCreateObjectAction({
-  objectType: objKotobaSform,
-  apiName: "register-kotoba-s-form",
-  displayName: "Register Kotoba S-Form",
-  description: "Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    formName: reqStr(),
-    kotodamaJsonldPath: reqStr(),
-    schemaVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployAppviewComponent = defineCreateObjectAction({
-  objectType: objAppviewComponent,
-  apiName: "deploy-appview-component",
-  displayName: "Deploy Appview Component",
-  description: "Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    componentName: reqStr(),
-    componentType: reqStr(),
-    wranglerConfigPath: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompleteMigrationTask = defineCreateObjectAction({
-  objectType: objMigrationTask,
-  apiName: "complete-migration-task",
-  displayName: "Complete Migration Task",
-  description: "Marks a migration task as complete and records the completion timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    taskDescription: reqStr(),
-    sourceLayer: reqStr(),
-    targetLayer: reqStr(),
+    publicationStatus: reqStr(),
+    lastPublishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -414,13 +467,70 @@ export const actionVerifyWasmProvenance = defineCreateObjectAction({
   objectType: objWasmHostModule,
   apiName: "verify-wasm-provenance",
   displayName: "Verify WASM Provenance",
-  description: "Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.",
+  description: "Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     moduleName: reqStr(),
     wasmFilePath: reqStr(),
-    provenanceEdnPath: reqStr(),
+    provenanceVerified: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterKotobaSform = defineCreateObjectAction({
+  objectType: objKotobaSform,
+  apiName: "register-kotoba-sform",
+  displayName: "Register Kotoba S-Form",
+  description: "Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sformName: reqStr(),
+    kotodamaVersion: reqStr(),
+    schemaHash: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployAppviewComponent = defineCreateObjectAction({
+  objectType: objAppviewComponent,
+  apiName: "deploy-appview-component",
+  displayName: "Deploy Appview Component",
+  description: "Deploys the appview component to the specified target environment and updates the isDeployed flag.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    componentName: reqStr(),
+    deployTarget: reqStr(),
+    isDeployed: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompleteMigrationTask = defineCreateObjectAction({
+  objectType: objMigrationTask,
+  apiName: "complete-migration-task",
+  displayName: "Complete Migration Task",
+  description: "Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    taskName: reqStr(),
+    sourceWave: reqInt(),
+    targetWave: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

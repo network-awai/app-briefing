@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployAppviewComponent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentName: {
-      displayName: 'ComponentName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    componentType: {
-      displayName: 'ComponentType';
+    componentName: {
+      displayName: 'ComponentName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +34,12 @@ export namespace deployAppviewComponent {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    deployTarget: {
+      displayName: 'DeployTarget';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,6 +65,24 @@ export namespace deployAppviewComponent {
       nullable: false;
       type: 'string';
     };
+    isDeployed: {
+      displayName: 'IsDeployed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -71,25 +95,27 @@ export namespace deployAppviewComponent {
       nullable: false;
       type: 'string';
     };
-    wranglerConfigPath: {
-      displayName: 'WranglerConfigPath';
+    vendorWasmCount: {
+      displayName: 'VendorWasmCount';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
     };
   };
 
   /**
-   * Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.
+   * Deploys the appview component to the specified target environment and updates the isDeployed flag.
    */
   export interface Params {
-    readonly componentName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly componentType: ActionParam.PrimitiveType<'string'>;
+    readonly componentName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly deployTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,17 +125,23 @@ export namespace deployAppviewComponent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly wranglerConfigPath: ActionParam.PrimitiveType<'string'>;
+    readonly vendorWasmCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.
+     * Deploys the appview component to the specified target environment and updates the isDeployed flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployAppviewComponent.Params,
@@ -124,28 +156,32 @@ export namespace deployAppviewComponent {
 }
 
 /**
- * Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.
+ * Deploys the appview component to the specified target environment and updates the isDeployed flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} componentName
- * @param {ActionParam.PrimitiveType<"string">} componentType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"string">} deployTarget
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wranglerConfigPath
+ * @param {ActionParam.PrimitiveType<"integer">} [vendorWasmCount]
  */
 export interface deployAppviewComponent extends ActionDefinition<deployAppviewComponent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployAppviewComponent';
-    description: 'Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.';
+    description: 'Deploys the appview component to the specified target environment and updates the isDeployed flag.';
     displayName: 'Deploy Appview Component';
     modifiedEntities: {
       AppviewComponent: {

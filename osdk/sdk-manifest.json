@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.network-awai-app-briefing-v1",
   "ontologyApiName": "networkAwaiAppBriefing",
-  "ontologySha256": "a038315f86db2312d007e5b5e2bba2bfadeb8783989b05ad44937f9fc5a14899",
-  "ontologyMetadataSha256": "7cbcbbea52c612b39cf6d84aa584a5aa704163f1edd08188dcfe0c43f54ed290",
-  "sdkTreeSha256": "dd79763829cab5d8ef3ebaa71fd5fe32ef0f28db112bc74ddf9707dfc35af988",
-  "fileCount": 19,
+  "ontologySha256": "b9ff63f0f340de51be92a88112bd5294338f6b8524d65dd293b55a618eb0d5b3",
+  "ontologyMetadataSha256": "f6fa2af42a0323c3c4034f10f15cf7f11f6bb56ab0f58ab319a05eaba6de984b",
+  "sdkTreeSha256": "f8a56e0c4a3a73ff315386ff33e30608934d9ae811e16b1b0717293716143ba1",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,31 +12,31 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "7819216fbc6012d5c0ea0a81448754b9345fd9e5c9e9d0a134ff73c9b94ee0ab"
+      "sha256": "8cbb8c0b96ed1effaecccdde171d36cad792fe10eb86573dbcae70e13e6fd7ab"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "aac490c8364431857e4840d69b971ddff5aba742a088b527ea5b3baf1de44051"
+      "sha256": "43414fb42ced21fc9ceddf06813d229ff811f0704fa5e24b03963eb1161953c9"
     },
     {
       "path": "sdk/ontology/actions/completeMigrationTask.ts",
-      "sha256": "eeaab3565b79470f5b1df63300b2c9d75c81693f232d23bae33ae00635cef7aa"
+      "sha256": "4085101e6271687d5b44cc2a8a06867bc59e1c691427536076fa77f8ce3b2d57"
     },
     {
       "path": "sdk/ontology/actions/deployAppviewComponent.ts",
-      "sha256": "d84e6d7413f33ae84c8bf64d42d2fd7eea4cdf3e22415741519caf98cb285bb7"
+      "sha256": "24dca0baccff05217d3b90a178c129063b25c2967f06d5bff5d069b864234c72"
     },
     {
       "path": "sdk/ontology/actions/publishBriefingRoom.ts",
-      "sha256": "e53039058ff85091cb04c11cc73c7a015a1d9af7e2afa26d29979e20b3b05b44"
+      "sha256": "a81954fde8abfd124fd6a9b083431d46c9e2eddb36c04abe75e0fd1a21133c34"
     },
     {
-      "path": "sdk/ontology/actions/registerKotobaSForm.ts",
-      "sha256": "fb1383f47684752633b29589775d4bddc84bed12c21b70b91e11ceebc3c0664c"
+      "path": "sdk/ontology/actions/registerKotobaSform.ts",
+      "sha256": "1c02175b71d0219e15a3a79396067deeb1dedd20a7f1b83515dc6d86e55a4723"
     },
     {
       "path": "sdk/ontology/actions/verifyWasmProvenance.ts",
-      "sha256": "ec51632e5d1548a7321fc2fbb547a6e32f561a6ceb866551d0663c04edc590a1"
+      "sha256": "947e1896bbf3e28f2971e15c0eefdabfd2a4ce4e0eae28523e00a35451e51a5c"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "ee44b9c96c1a268d966c91a61f00080835935e7f5c87cc5ee5d628701dec2892"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "2b06b46c38d9ce0dea3e2d868e22606eb45680aa36fbcbe5bdf81cfcb7c2c9c7"
+      "sha256": "eb5c1417cac1f17f95f0b497d41cfa4a6362aad15ec09434a8a576caeed10076"
     },
     {
       "path": "sdk/ontology/objects/AppviewComponent.ts",
-      "sha256": "2cfd773ecc3e1b33afa390663800539b118678f913994d82183a4e5b5f195c00"
+      "sha256": "fea848415c3fd0400063e74e5b4eab0054f61de3682aeb5b4ee7e78af0596097"
     },
     {
       "path": "sdk/ontology/objects/BriefingRoom.ts",
-      "sha256": "3552b684f9bd12043bd5f43b8b22b55af3f3cae910431d5215e9098e4996dee9"
+      "sha256": "7e1385cde825bdfdaee7f35a9c4b7b2bea3d8bfb7793670c4c009c84b1ed9682"
     },
     {
       "path": "sdk/ontology/objects/KotobaRegistryEntry.ts",
-      "sha256": "e580a4e3ba40fb27bcc05e7684f7abe2f4e3a3f2e88eddfa453ab062579802e6"
+      "sha256": "24a05e8b9f4ffdc7440823bee9319b25594308eefce4fa87044a35b41ba97fe9"
     },
     {
       "path": "sdk/ontology/objects/KotobaSform.ts",
-      "sha256": "7cd72bbf2c3c6c202ddbe834a1c6c955d6fa707f485da984060fe61d2cdd9416"
+      "sha256": "493fcea63ad8ba9b5d2409f2e3169ff9b88bea9f05e4004598e92cf4a06a2fc3"
     },
     {
       "path": "sdk/ontology/objects/MigrationTask.ts",
-      "sha256": "821f5011a65be90b9d22b76966e048050d1c09953d5893ca48bf37789055d97b"
+      "sha256": "e46adfcf4e67a5760715bb4d5d827e65aa6bc27f05d914e6d2a369391a5f549d"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "ee0ab3b9152be19364873f4010daeb6c8c5f9048515f845da3f9ea3a2d1fbdbf"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "826e7992a1eb2a6b487f8e8c7dbf1482aee236f538aee8ff9d049ca9034ab26f"
     },
     {
       "path": "sdk/ontology/objects/WasmHostModule.ts",
-      "sha256": "a156898789056cbc270965a798e3616bf2911a41acbf96401b92daed5a16b693"
+      "sha256": "fa762c71a6f4d8333839a39e456a239931be6d3b2bb6ee5def994693cc6d61a2"
     },
     {
       "path": "sdk/ontology/queries.ts",

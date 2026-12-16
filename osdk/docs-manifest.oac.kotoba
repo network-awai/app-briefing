@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for network-awai/app-briefing
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.networkawaiappbriefing.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-briefing")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1191)
+    (:md/sha256 "be0da75ac4fdc9519c3f152660d134f5cf6d13bc2706ff7a1675d0c88b4e7b49"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3088)
+    (:md/sha256 "78787a27d9c536bc2d6396804c98829deb5921f63e8b030194bd9e2b8e031acb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 1093)
+    (:md/sha256 "c5a64bc35e62bbaaff61239d1fc27836cd06021a76e1e073531e30788f3d82f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/etzhayyim-wasm-briefing-w3olw1pf/web/vendor/README.md")
+    (:md/role :readme)
+    (:md/bytes 1146)
+    (:md/sha256 "404ee73f4f76d075c1537674c9023b210bfbbc3d938ef9adb9aabdb00d125920"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "appview/sys-briefing-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 493)
+    (:md/sha256 "2b54b200d0487dcff4773acefadefa82d4f2bfe5842656418ef7d466d72040dd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/briefing-room-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2273)
+    (:md/sha256 "6f4cde73d38c4744e4b66aa58f0914b6ec39c55fe4472664333cf00d81410706"))
+
+)

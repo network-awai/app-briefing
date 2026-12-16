@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BriefingRoom } from './BriefingRoom.js';
-import type { KotobaSform } from './KotobaSform.js';
-import type { AppviewComponent } from './AppviewComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,22 +18,23 @@ import type {
 export namespace WasmHostModule {
   export type PropertyKeys =
     | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'moduleName'
-    | 'provenanceEdnPath'
-    | 'publicationEdnPath'
+    | 'moduleSizeBytes'
+    | 'ontologyVerificationState'
+    | 'provenanceVerified'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'wasmFilePath';
 
   export interface Links {
-    readonly appviewComponents: $SingleLinkAccessor<AppviewComponent>;
     readonly briefingRooms: $SingleLinkAccessor<BriefingRoom>;
-    readonly sForms: KotobaSform.ObjectSet;
   }
 
   export interface Props {
@@ -45,6 +44,12 @@ export namespace WasmHostModule {
      *   display name: 'BuildTimestamp'
      */
     readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +89,27 @@ export namespace WasmHostModule {
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceEdnPath'
+     *   display name: 'ModuleSizeBytes'
      */
-    readonly provenanceEdnPath: $PropType['string'] | undefined;
+    readonly moduleSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationEdnPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publicationEdnPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvenanceVerified'
+     */
+    readonly provenanceVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +158,7 @@ export interface WasmHostModule extends $ObjectTypeDefinition {
     strictProps: WasmHostModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmHostModule';
-    description: 'A compiled WebAssembly host module (e.g. host_cadence, host_lexicon) with provenance and publication metadata.';
+    description: 'A WebAssembly host module (e.g., host_cadence, host_lexicon, host_model) with provenance-verified build artifacts.';
     displayName: 'WASM Host Module';
     icon: {
       type: 'blueprint';
@@ -150,15 +167,13 @@ export interface WasmHostModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appviewComponents: $ObjectMetadata.Link<AppviewComponent, false>;
       briefingRooms: $ObjectMetadata.Link<BriefingRoom, false>;
-      sForms: $ObjectMetadata.Link<KotobaSform, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,6 +185,12 @@ export interface WasmHostModule extends $ObjectTypeDefinition {
        *   display name: 'BuildTimestamp'
        */
       buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +230,27 @@ export interface WasmHostModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceEdnPath'
+       *   display name: 'ModuleSizeBytes'
        */
-      provenanceEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      moduleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationEdnPath'
+       *   display name: 'OntologyVerificationState'
        */
-      publicationEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvenanceVerified'
+       */
+      provenanceVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

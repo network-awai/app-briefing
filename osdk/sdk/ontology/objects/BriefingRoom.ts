@@ -2,7 +2,11 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmHostModule } from './WasmHostModule.js';
+import type { KotobaSform } from './KotobaSform.js';
+import type { AppviewComponent } from './AppviewComponent.js';
 import type { MigrationTask } from './MigrationTask.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +22,36 @@ import type {
 
 export namespace BriefingRoom {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastModified'
-    | 'roomEdnPath'
+    | 'lastPublishedAt'
+    | 'ontologyVerificationState'
+    | 'publicationStatus'
+    | 'repositoryAnchorId'
     | 'roomName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly appviewComponents: $SingleLinkAccessor<AppviewComponent>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly hostModules: WasmHostModule.ObjectSet;
     readonly migrationTasks: $SingleLinkAccessor<MigrationTask>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sforms: KotobaSform.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,21 +85,27 @@ export namespace BriefingRoom {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastPublishedAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastPublishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoomEdnPath'
+     *   display name: 'PublicationStatus'
      */
-    readonly roomEdnPath: $PropType['string'] | undefined;
+    readonly publicationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +154,7 @@ export interface BriefingRoom extends $ObjectTypeDefinition {
     strictProps: BriefingRoom.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BriefingRoom';
-    description: 'A logical briefing session or room defined in the aiueos domain, backed by Clojure and WASM artefacts.';
+    description: 'A governed briefing room artifact that orchestrates WASM host modules and Kotoba S-forms to produce structured briefings.';
     displayName: 'Briefing Room';
     icon: {
       type: 'blueprint';
@@ -141,19 +163,29 @@ export interface BriefingRoom extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      appviewComponents: $ObjectMetadata.Link<AppviewComponent, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       hostModules: $ObjectMetadata.Link<WasmHostModule, true>;
       migrationTasks: $ObjectMetadata.Link<MigrationTask, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sforms: $ObjectMetadata.Link<KotobaSform, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,21 +219,27 @@ export interface BriefingRoom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastPublishedAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastPublishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoomEdnPath'
+       *   display name: 'PublicationStatus'
        */
-      roomEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
