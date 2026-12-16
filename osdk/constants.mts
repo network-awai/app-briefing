@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-briefing
 export const ONTOLOGY_NAMESPACE = "network.awai.networkawaiappbriefing" as const;
 export const ONTOLOGY_API_NAME = "networkAwaiAppBriefing" as const;
 export const ONTOLOGY_DISPLAY_NAME = "App Briefing Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the network-awai app-briefing system, modelling briefing rooms, WASM host modules, Kotoba S-form specifications, and the appview rendering pipeline." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the network-awai app-briefing system, modelling briefing rooms, WASM host modules, Kotoba S-form registry entries, appview components, and migration tasks with provenance-verifie" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "networkAwaiAppBriefingToRepositoryAnchor",
+    "fromObject": "BriefingRoom",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "networkAwaiAppBriefingToCanonicalParent",
+    "fromObject": "BriefingRoom",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 6 as const;
 export const SDK_PACKAGE_NAME = "@itonami/network-awai-app-briefing-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -20,8 +42,8 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "BriefingRoom": "entityId",
   "WasmHostModule": "entityId",
   "KotobaSform": "entityId",
-  "AppviewComponent": "entityId",
   "KotobaRegistryEntry": "entityId",
+  "AppviewComponent": "entityId",
   "MigrationTask": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
@@ -29,7 +51,11 @@ export const ACTION_BINDINGS = {
     "objectType": "BriefingRoom",
     "primaryKey": "entityId"
   },
-  "register-kotoba-s-form": {
+  "verify-wasm-provenance": {
+    "objectType": "WasmHostModule",
+    "primaryKey": "entityId"
+  },
+  "register-kotoba-sform": {
     "objectType": "KotobaSform",
     "primaryKey": "entityId"
   },
@@ -39,10 +65,6 @@ export const ACTION_BINDINGS = {
   },
   "complete-migration-task": {
     "objectType": "MigrationTask",
-    "primaryKey": "entityId"
-  },
-  "verify-wasm-provenance": {
-    "objectType": "WasmHostModule",
     "primaryKey": "entityId"
   }
 } as const;

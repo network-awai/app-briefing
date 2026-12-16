@@ -2,7 +2,7 @@
   "actionTypes": {
     "complete-migration-task": {
       "apiName": "complete-migration-task",
-      "description": "Marks a migration task as complete and records the completion timestamp.",
+      "description": "Marks a migration task as complete, recording the completion timestamp and validating all affected briefing rooms.",
       "displayName": "Complete Migration Task",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -118,30 +127,48 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceLayer": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceLayer",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceWave": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SourceWave",
           "required": true,
           "typeClasses": []
         },
-        "targetLayer": {
+        "targetWave": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "TargetLayer",
+          "displayName": "TargetWave",
           "required": true,
           "typeClasses": []
         },
-        "taskDescription": {
+        "taskName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TaskDescription",
+          "displayName": "TaskName",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "deploy-appview-component": {
       "apiName": "deploy-appview-component",
-      "description": "Initiates deployment of an appview component via Wrangler, verifying WASM vendor integrity.",
+      "description": "Deploys the appview component to the specified target environment and updates the isDeployed flag.",
       "displayName": "Deploy Appview Component",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "componentName": {
           "dataType": {
             "type": "string"
@@ -187,21 +223,21 @@
           "required": true,
           "typeClasses": []
         },
-        "componentType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ComponentType",
-          "required": true,
-          "typeClasses": []
-        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deployTarget": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeployTarget",
           "required": true,
           "typeClasses": []
         },
@@ -294,6 +330,33 @@
             }
           }
         },
+        "isDeployed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsDeployed",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -312,13 +375,13 @@
           "required": true,
           "typeClasses": []
         },
-        "wranglerConfigPath": {
+        "vendorWasmCount": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "WranglerConfigPath",
-          "required": true,
+          "displayName": "VendorWasmCount",
+          "required": false,
           "typeClasses": []
         }
       },
@@ -327,7 +390,7 @@
     },
     "publish-briefing-room": {
       "apiName": "publish-briefing-room",
-      "description": "Marks a briefing room as active and triggers WASM host module validation.",
+      "description": "Publishes a briefing room, validating all linked WASM host modules and Kotoba S-forms before setting publicationStatus to published.",
       "displayName": "Publish Briefing Room",
       "operations": [
         {
@@ -336,6 +399,191 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "lastPublishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastPublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publicationStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PublicationStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "roomName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoomName",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.publish-briefing-room",
+      "status": "ACTIVE"
+    },
+    "register-kotoba-sform": {
+      "apiName": "register-kotoba-sform",
+      "description": "Registers a new Kotoba S-form specification and creates a corresponding registry entry with pending admission state.",
+      "displayName": "Register Kotoba S-Form",
+      "operations": [
+        {
+          "objectTypeApiName": "KotobaSform",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -431,33 +679,60 @@
           },
           "description": "",
           "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "kotodamaVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KotodamaVersion",
           "required": true,
           "typeClasses": []
         },
-        "lastModified": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "RegisteredAt",
           "required": false,
           "typeClasses": []
         },
-        "roomEdnPath": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoomEdnPath",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "schemaHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SchemaHash",
           "required": true,
           "typeClasses": []
         },
-        "roomName": {
+        "sformName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoomName",
+          "displayName": "SformName",
           "required": true,
           "typeClasses": []
         },
@@ -480,170 +755,12 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.publish-briefing-room",
-      "status": "ACTIVE"
-    },
-    "register-kotoba-s-form": {
-      "apiName": "register-kotoba-s-form",
-      "description": "Registers a Kotoba S-form specification in the Kotoba registry and validates its schema.",
-      "displayName": "Register Kotoba S-Form",
-      "operations": [
-        {
-          "objectTypeApiName": "KotobaSform",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "formName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FormName",
-          "required": true,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "kotodamaJsonldPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "KotodamaJsonldPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "schemaVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SchemaVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.register-kotoba-s-form",
+      "rid": "ri.action.register-kotoba-sform",
       "status": "ACTIVE"
     },
     "verify-wasm-provenance": {
       "apiName": "verify-wasm-provenance",
-      "description": "Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.",
+      "description": "Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.",
       "displayName": "Verify WASM Provenance",
       "operations": [
         {
@@ -658,6 +775,15 @@
           },
           "description": "",
           "displayName": "BuildTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -759,21 +885,39 @@
           "required": true,
           "typeClasses": []
         },
-        "provenanceEdnPath": {
+        "moduleSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ModuleSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceEdnPath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provenanceVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ProvenanceVerified",
           "required": true,
           "typeClasses": []
         },
-        "publicationEdnPath": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicationEdnPath",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -811,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-briefing under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppviewComponent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,11 +1066,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "wasmModules",
+          "apiName": "briefingRooms",
           "cardinality": "MANY",
-          "displayName": "wasmModules",
-          "linkTypeRid": "ri.AppviewComponent.appview-component-wasm-modules.WasmHostModule",
-          "objectTypeApiName": "WasmHostModule",
+          "displayName": "briefingRooms",
+          "linkTypeRid": "ri.AppviewComponent.appview-component-briefing-rooms.BriefingRoom",
+          "objectTypeApiName": "BriefingRoom",
           "status": "ACTIVE"
         }
       ],
@@ -942,7 +1078,7 @@
         "aliases": [],
         "apiName": "AppviewComponent",
         "datasources": [],
-        "description": "A deployable appview component (Svelte SPA or MCP component) that renders briefing data in the browser.",
+        "description": "A deployable appview component (Svelte/WASM) that renders briefing room interfaces in the browser.",
         "displayName": "Appview Component",
         "icon": {
           "color": "#2D72D2",
@@ -952,6 +1088,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppviewComponent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "componentName": {
             "dataType": {
               "type": "string"
@@ -964,24 +1112,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "componentType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ComponentType",
-            "rid": "ri.AppviewComponent.componentType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.AppviewComponent.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployTarget": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeployTarget",
+            "rid": "ri.AppviewComponent.deployTarget",
             "status": {
               "type": "active"
             },
@@ -1048,6 +1196,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isDeployed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsDeployed",
+            "rid": "ri.AppviewComponent.isDeployed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppviewComponent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppviewComponent.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1072,12 +1256,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "wranglerConfigPath": {
+          "vendorWasmCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "WranglerConfigPath",
-            "rid": "ri.AppviewComponent.wranglerConfigPath",
+            "displayName": "VendorWasmCount",
+            "rid": "ri.AppviewComponent.vendorWasmCount",
             "status": {
               "type": "active"
             },
@@ -1094,7 +1278,7 @@
     "BriefingRoom": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1111,6 +1295,23 @@
           "status": "ACTIVE"
         },
         {
+          "apiName": "sforms",
+          "cardinality": "MANY",
+          "displayName": "sforms",
+          "linkTypeRid": "ri.BriefingRoom.briefing-room-sforms.KotobaSform",
+          "objectTypeApiName": "KotobaSform",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "appviewComponents",
+          "cardinality": "ONE",
+          "displayName": "appviewComponents",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AppviewComponent.appview-component-briefing-rooms.BriefingRoom",
+          "objectTypeApiName": "AppviewComponent",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "migrationTasks",
           "cardinality": "ONE",
           "displayName": "migrationTasks",
@@ -1118,13 +1319,31 @@
           "linkTypeRid": "ri.MigrationTask.migration-task-briefing-rooms.BriefingRoom",
           "objectTypeApiName": "MigrationTask",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.network-awai-app-briefing-to-repository-anchor.BriefingRoom",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.network-awai-app-briefing-to-canonical-parent.BriefingRoom",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "BriefingRoom",
         "datasources": [],
-        "description": "A logical briefing session or room defined in the aiueos domain, backed by Clojure and WASM artefacts.",
+        "description": "A governed briefing room artifact that orchestrates WASM host modules and Kotoba S-forms to produce structured briefings.",
         "displayName": "Briefing Room",
         "icon": {
           "color": "#2D72D2",
@@ -1134,6 +1353,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BriefingRoom.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1194,36 +1425,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.BriefingRoom.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModified": {
+          "lastPublishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.BriefingRoom.lastModified",
+            "displayName": "LastPublishedAt",
+            "rid": "ri.BriefingRoom.lastPublishedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roomEdnPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoomEdnPath",
-            "rid": "ri.BriefingRoom.roomEdnPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BriefingRoom.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publicationStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PublicationStatus",
+            "rid": "ri.BriefingRoom.publicationStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BriefingRoom.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1276,7 +1519,7 @@
     "KotobaRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1285,11 +1528,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sForms",
+          "apiName": "sforms",
           "cardinality": "ONE",
-          "displayName": "sForms",
+          "displayName": "sforms",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaSform.kotoba-sform-registry-entries.KotobaRegistryEntry",
+          "linkTypeRid": "ri.KotobaSform.sform-registry-entries.KotobaRegistryEntry",
           "objectTypeApiName": "KotobaSform",
           "status": "ACTIVE"
         }
@@ -1298,7 +1541,7 @@
         "aliases": [],
         "apiName": "KotobaRegistryEntry",
         "datasources": [],
-        "description": "An entry in the Kotoba TypeScript registry that maps S-form names to their runtime handlers.",
+        "description": "A registry entry tracking the lifecycle and governance state of Kotoba S-form registrations.",
         "displayName": "Kotoba Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1308,6 +1551,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "admissionState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AdmissionState",
+            "rid": "ri.KotobaRegistryEntry.admissionState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "admittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AdmittedAt",
+            "rid": "ri.KotobaRegistryEntry.admittedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaRegistryEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1368,36 +1647,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "handlerModulePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "HandlerModulePath",
-            "rid": "ri.KotobaRegistryEntry.handlerModulePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaRegistryEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredFormName": {
+          "registryNamespace": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegisteredFormName",
-            "rid": "ri.KotobaRegistryEntry.registeredFormName",
+            "displayName": "RegistryNamespace",
+            "rid": "ri.KotobaRegistryEntry.registryNamespace",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registrationTimestamp": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RegistrationTimestamp",
-            "rid": "ri.KotobaRegistryEntry.registrationTimestamp",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaRegistryEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewerDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewerDigest",
+            "rid": "ri.KotobaRegistryEntry.reviewerDigest",
             "status": {
               "type": "active"
             },
@@ -1438,7 +1729,7 @@
     "KotobaSform": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1447,19 +1738,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostModules",
+          "apiName": "briefingRooms",
           "cardinality": "ONE",
-          "displayName": "hostModules",
+          "displayName": "briefingRooms",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmHostModule.wasm-host-module-sforms.KotobaSform",
-          "objectTypeApiName": "WasmHostModule",
+          "linkTypeRid": "ri.BriefingRoom.briefing-room-sforms.KotobaSform",
+          "objectTypeApiName": "BriefingRoom",
           "status": "ACTIVE"
         },
         {
           "apiName": "registryEntries",
           "cardinality": "MANY",
           "displayName": "registryEntries",
-          "linkTypeRid": "ri.KotobaSform.kotoba-sform-registry-entries.KotobaRegistryEntry",
+          "linkTypeRid": "ri.KotobaSform.sform-registry-entries.KotobaRegistryEntry",
           "objectTypeApiName": "KotobaRegistryEntry",
           "status": "ACTIVE"
         }
@@ -1468,7 +1759,7 @@
         "aliases": [],
         "apiName": "KotobaSform",
         "datasources": [],
-        "description": "A Kotoba S-form specification used for structured data exchange between Clojure and TypeScript runtimes.",
+        "description": "A Kotoba S-form specification entry registered in the Kotoba registry, defining structured output schemas for briefing generation.",
         "displayName": "Kotoba S-Form",
         "icon": {
           "color": "#2D72D2",
@@ -1478,6 +1769,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaSform.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1526,18 +1829,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "formName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FormName",
-            "rid": "ri.KotobaSform.formName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1550,36 +1841,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.KotobaSform.isPublished",
+            "displayName": "IsActive",
+            "rid": "ri.KotobaSform.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kotodamaJsonldPath": {
+          "kotodamaVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "KotodamaJsonldPath",
-            "rid": "ri.KotobaSform.kotodamaJsonldPath",
+            "displayName": "KotodamaVersion",
+            "rid": "ri.KotobaSform.kotodamaVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemaVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemaVersion",
-            "rid": "ri.KotobaSform.schemaVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaSform.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.KotobaSform.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaSform.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "schemaHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SchemaHash",
+            "rid": "ri.KotobaSform.schemaHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sformName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SformName",
+            "rid": "ri.KotobaSform.sformName",
             "status": {
               "type": "active"
             },
@@ -1620,7 +1959,7 @@
     "MigrationTask": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1641,7 +1980,7 @@
         "aliases": [],
         "apiName": "MigrationTask",
         "datasources": [],
-        "description": "A tracked migration task from the migration.edn backlog, used to coordinate upgrades across Clojure, WASM, and TypeScript layers.",
+        "description": "A tracked migration task for transitioning artifacts between ontology versions or system states.",
         "displayName": "Migration Task",
         "icon": {
           "color": "#2D72D2",
@@ -1651,6 +1990,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationTask.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1735,36 +2086,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceLayer": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceLayer",
-            "rid": "ri.MigrationTask.sourceLayer",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationTask.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetLayer": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetLayer",
-            "rid": "ri.MigrationTask.targetLayer",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationTask.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taskDescription": {
+          "sourceWave": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SourceWave",
+            "rid": "ri.MigrationTask.sourceWave",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetWave": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TargetWave",
+            "rid": "ri.MigrationTask.targetWave",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taskName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaskDescription",
-            "rid": "ri.MigrationTask.taskDescription",
+            "displayName": "TaskName",
+            "rid": "ri.MigrationTask.taskName",
             "status": {
               "type": "active"
             },
@@ -1805,7 +2180,7 @@
     "WasmHostModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1821,30 +2196,13 @@
           "linkTypeRid": "ri.BriefingRoom.briefing-room-host-modules.WasmHostModule",
           "objectTypeApiName": "BriefingRoom",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "sForms",
-          "cardinality": "MANY",
-          "displayName": "sForms",
-          "linkTypeRid": "ri.WasmHostModule.wasm-host-module-sforms.KotobaSform",
-          "objectTypeApiName": "KotobaSform",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "appviewComponents",
-          "cardinality": "ONE",
-          "displayName": "appviewComponents",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AppviewComponent.appview-component-wasm-modules.WasmHostModule",
-          "objectTypeApiName": "AppviewComponent",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "WasmHostModule",
         "datasources": [],
-        "description": "A compiled WebAssembly host module (e.g. host_cadence, host_lexicon) with provenance and publication metadata.",
+        "description": "A WebAssembly host module (e.g., host_cadence, host_lexicon, host_model) with provenance-verified build artifacts.",
         "displayName": "WASM Host Module",
         "icon": {
           "color": "#2D72D2",
@@ -1860,6 +2218,18 @@
             },
             "displayName": "BuildTimestamp",
             "rid": "ri.WasmHostModule.buildTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmHostModule.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1938,24 +2308,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceEdnPath": {
+          "moduleSizeBytes": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ProvenanceEdnPath",
-            "rid": "ri.WasmHostModule.provenanceEdnPath",
+            "displayName": "ModuleSizeBytes",
+            "rid": "ri.WasmHostModule.moduleSizeBytes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationEdnPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationEdnPath",
-            "rid": "ri.WasmHostModule.publicationEdnPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmHostModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provenanceVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ProvenanceVerified",
+            "rid": "ri.WasmHostModule.provenanceVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmHostModule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2004,54 +2398,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "networkAwaiAppBriefingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "networkAwaiAppBriefingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.network-awai-app-briefing-to-repository-anchor.BriefingRoom",
+          "objectTypeApiName": "BriefingRoom",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "networkAwaiAppBriefingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "networkAwaiAppBriefingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.network-awai-app-briefing-to-canonical-parent.BriefingRoom",
+          "objectTypeApiName": "BriefingRoom",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppBriefing",
-    "description": "Ontology for the network-awai app-briefing system, modelling briefing rooms, WASM host modules, Kotoba S-form specifications, and the appview rendering pipeline.",
+    "description": "Governed ontology for the network-awai app-briefing system, modelling briefing rooms, WASM host modules, Kotoba S-form registry entries, appview components, and migration tasks with provenance-verifie",
     "displayName": "App Briefing Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-briefing-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

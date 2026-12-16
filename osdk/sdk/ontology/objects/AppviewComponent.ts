@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmHostModule } from './WasmHostModule.js';
+import type { BriefingRoom } from './BriefingRoom.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,39 @@ import type {
 
 export namespace AppviewComponent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'componentName'
-    | 'componentType'
     | 'createdAt'
     | 'deployedAt'
+    | 'deployTarget'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'wranglerConfigPath';
+    | 'vendorWasmCount';
 
   export interface Links {
-    readonly wasmModules: WasmHostModule.ObjectSet;
+    readonly briefingRooms: BriefingRoom.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComponentType'
+     *   display name: 'ComponentName'
      */
-    readonly componentType: $PropType['string'] | undefined;
+    readonly componentName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +62,12 @@ export namespace AppviewComponent {
      *   display name: 'DeployedAt'
      */
     readonly deployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployTarget'
+     */
+    readonly deployTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,6 +95,24 @@ export namespace AppviewComponent {
     /**
      *   property status: active
      *
+     *   display name: 'IsDeployed'
+     */
+    readonly isDeployed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -97,9 +125,9 @@ export namespace AppviewComponent {
     /**
      *   property status: active
      *
-     *   display name: 'WranglerConfigPath'
+     *   display name: 'VendorWasmCount'
      */
-    readonly wranglerConfigPath: $PropType['string'] | undefined;
+    readonly vendorWasmCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
     strictProps: AppviewComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppviewComponent';
-    description: 'A deployable appview component (Svelte SPA or MCP component) that renders briefing data in the browser.';
+    description: 'A deployable appview component (Svelte/WASM) that renders briefing room interfaces in the browser.';
     displayName: 'Appview Component';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      wasmModules: $ObjectMetadata.Link<WasmHostModule, true>;
+      briefingRooms: $ObjectMetadata.Link<BriefingRoom, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,15 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentName'
+       *   display name: 'CanonicalTargetId'
        */
-      componentName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComponentType'
+       *   display name: 'ComponentName'
        */
-      componentType: $PropertyDef<'string', 'nullable', 'single'>;
+      componentName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +203,12 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
        *   display name: 'DeployedAt'
        */
       deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployTarget'
+       */
+      deployTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +236,24 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsDeployed'
+       */
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -214,9 +266,9 @@ export interface AppviewComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WranglerConfigPath'
+       *   display name: 'VendorWasmCount'
        */
-      wranglerConfigPath: $PropertyDef<'string', 'nullable', 'single'>;
+      vendorWasmCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.AppviewComponent';
     status: 'ACTIVE';

@@ -17,6 +17,12 @@ export namespace verifyWasmProvenance {
       nullable: true;
       type: 'timestamp';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,14 +59,26 @@ export namespace verifyWasmProvenance {
       nullable: false;
       type: 'string';
     };
-    provenanceEdnPath: {
-      displayName: 'ProvenanceEdnPath';
+    moduleSizeBytes: {
+      displayName: 'ModuleSizeBytes';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    publicationEdnPath: {
-      displayName: 'PublicationEdnPath';
+    provenanceVerified: {
+      displayName: 'ProvenanceVerified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace verifyWasmProvenance {
   };
 
   /**
-   * Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.
+   * Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.
    */
   export interface Params {
     readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,9 +123,13 @@ export namespace verifyWasmProvenance {
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly provenanceEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly moduleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly publicationEdnPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provenanceVerified: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyWasmProvenance {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.
+     * Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyWasmProvenance.Params,
@@ -132,21 +156,24 @@ export namespace verifyWasmProvenance {
 }
 
 /**
- * Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.
+ * Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} moduleName
- * @param {ActionParam.PrimitiveType<"string">} provenanceEdnPath
- * @param {ActionParam.PrimitiveType<"string">} [publicationEdnPath]
+ * @param {ActionParam.PrimitiveType<"integer">} [moduleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} provenanceVerified
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} wasmFilePath
@@ -154,7 +181,7 @@ export namespace verifyWasmProvenance {
 export interface verifyWasmProvenance extends ActionDefinition<verifyWasmProvenance.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyWasmProvenance';
-    description: 'Runs the verify-vendor-wasm script to validate provenance and publication metadata for a WASM module.';
+    description: 'Cryptographically verifies the .wasm.provenance.edn file and updates the provenanceVerified flag.';
     displayName: 'Verify WASM Provenance';
     modifiedEntities: {
       WasmHostModule: {
